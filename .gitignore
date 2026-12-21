@@ -1,0 +1,21 @@
+# Local installer, preview and offline archive
+/dzt_great_race.exe
+/game-preview.png
+/speed-race-web*.zip
+
+# Local deployment notes
+/DEPLOY.md
+
+# Rebuilt by build.py
+/dist/
+
+# Development environment
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

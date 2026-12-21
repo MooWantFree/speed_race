@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>生死时速 · 英文打字游戏</title>
+  <link rel="icon" href="data:,">
+  <link id="gameStyle" rel="stylesheet" href="game.css">
+  <script defer src="assets/articles.js"></script>
+  <script defer src="pursuit.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <section id="loading" aria-label="加载游戏">
+    <div class="panel">
+      <h1 id="loadTitle" role="status">正在打开游戏</h1>
+      <progress id="loadProgress" aria-label="资源加载进度"></progress>
+      <p id="loadNote">如果长时间没有响应，请检查网络并<a href="">重新加载</a>。</p>
+      <button id="loadRetry" class="gold" hidden>重新加载</button>
+    </div>
+  </section>
+  <section id="menu" aria-label="生死时速" hidden>
+    <div class="choices">
+      <button id="single">单人游戏</button>
+      <button disabled id="multi" title="暂不支持多人游戏">多人游戏</button>
+      <button id="exit">退出</button>
+    </div>
+    <div class="utilities">
+      <a class="github" href="https://github.com/MooWantFree/speed_race" target="_blank" rel="noopener noreferrer"
+         aria-label="在新标签页打开 GitHub 项目仓库" title="GitHub · MooWantFree/speed_race">
+        <!-- GitHub Octicons: mark-github-16 -->
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
+        </svg>
+      </a>
+      <button id="help">游戏说明</button><button id="records">历史成绩</button>
+      <button class="audio">声音开启</button><button class="fullscreen" hidden>全屏</button>
+    </div>
+    <span id="keyboardTip">切换到英文键盘，按 Enter 进入单人游戏</span>
+  </section>
+  <section id="settings" hidden aria-label="游戏设置">
+    <div id="roles">
+      <button aria-label="警察" aria-pressed="true"></button>
+      <button aria-label="小偷" aria-pressed="false"></button>
+    </div>
+    <div id="tools">
+      <div role="group" aria-label="警察道具">
+        <button aria-label="警察汽车" title="警察开车"></button>
+        <button aria-label="警察自行车" title="警察骑车"></button>
+      </div>
+      <div role="group" aria-label="小偷道具">
+        <button aria-label="小偷汽车" title="小偷开车"></button>
+        <button aria-label="小偷自行车" title="小偷骑车"></button>
+      </div>
+    </div>
+    <div id="instructions">
+      <p>您可以选择扮演 警察或小偷 两个不同的角色</p>
+      <p>选择不同的加速工具调节游戏难度</p>
+      <div class="options">
+        <label id="scopeLabel">练习范围 <select id="scope">
+          <option value="classic">原版首行</option>
+          <option value="full">全文</option>
+        </select></label>
+        <span id="customLabel" hidden>自定义文本 · 全文</span>
+        <span id="count"></span>
+        <span>Esc 暂停</span>
+      </div>
+    </div>
+    <div id="library" role="group" aria-label="可选文章列表">
+      <div id="articles"></div>
+      <button id="custom" aria-haspopup="dialog" aria-label="自定义文本">自定义文本<span>编辑</span></button>
+    </div>
+    <footer><button id="start">开始</button><button class="back">取消</button></footer>
+  </section>
+  <section id="race" hidden aria-label="追逐赛">
+    <canvas width="800" height="600" aria-label="城市追逐赛道"></canvas>
+    <button id="pause" title="暂停 (Esc)">暂停</button>
+    <div id="typeArea">
+      <span id="hint" lang="zh-CN" role="status"></span>
+      <canvas id="line" width="687" height="32" aria-label="打字练习"></canvas>
+      <div id="progress" role="progressbar" aria-label="文章进度"></div>
+    </div>
+  </section>
+  <section id="closed" hidden>
+    <p>已退出游戏，可以关闭此标签页。</p>
+    <button class="back">重新进入</button>
+  </section>
+  <section id="result" hidden>
+    <div class="panel">
+      <h1 id="verdict"></h1>
+      <p id="score"></p>
+      <button class="gold retry">再来一局</button><button class="choose">重新选择</button>
+      <button class="back">主菜单</button>
+    </div>
+  </section>
+  <aside hidden id="overlay">
+    <div class="panel" id="historyPanel" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden>
+      <h1 id="historyTitle">历史成绩</h1>
+      <p id="personalBest"></p>
+      <table hidden>
+        <thead><tr><th>文章</th><th>角色</th><th>结果</th><th>字符/分</th><th>正确率</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="historyNote"></p>
+      <button id="clearRecords" hidden>清空记录</button>
+      <button class="back gold">返回</button>
+    </div>
+    <div class="panel" id="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle" hidden>
+      <h1 id="editorTitle">自定义文本</h1>
+      <textarea id="draft" lang="en" aria-label="练习内容" placeholder="输入或粘贴英文练习内容" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="editInfo"><span>仅限英文字母、数字、半角符号和空格。换行转为空格。</span><span id="draftCount"></span></div>
+      <p id="filterNote" role="status"></p>
+      <p id="storageNote">文本保存在当前浏览器中。</p>
+      <button id="cancelEdit">取消</button>
+      <button class="gold" id="saveEdit">保存并选用</button>
+    </div>
+    <div class="panel" id="manual" hidden>
+      <h1>游戏说明</h1>
+      <p>警察要在文章打完前抓到小偷。只要打完所选内容时还没被抓，小偷就获胜。没有时间限制。</p>
+      <p>首个正确按键开始追逐。打得越快，跑得越快，速度足够就能自动上车。打错请重打，停顿会减速。</p>
+      <p>左右两栏分别给警察和小偷选车。电脑匀速骑车或开车。小偷快绕一圈追到警察身后时，双方会同时掉头。</p>
+      <p>请切换到英文键盘，照着黑色文字输入，注意大小写和空格。已打对的文字变蓝。按 Esc 暂停或继续，也可以点击右上角的暂停按钮。</p>
+      <button class="back gold">知道了</button>
+    </div>
+    <div class="panel" id="paused" hidden>
+      <h1>游戏暂停</h1>
+      <p id="stats"></p>
+      <button class="gold" id="resume">继续游戏</button><button class="audio">声音开启</button>
+      <button class="retry">重新开始</button><button class="choose">返回设置</button>
+      <button class="fullscreen" hidden>全屏</button>
+    </div>
+  </aside>
+</main>
+</body>
+</html>
